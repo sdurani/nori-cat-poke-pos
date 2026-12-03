@@ -1,0 +1,36 @@
+package com.noricatpoke.util;
+
+import java.util.List;
+import java.util.Scanner;
+
+public class UserInterface {
+
+    // print labels in list order
+    // menu numbers start at 1
+    public static void printOptions(List<String> labels) {
+        for (int i = 0; i < labels.size(); i++) {
+            System.out.println((i + 1) + ") " + labels.get(i));
+        }
+    }
+
+    // retry the current prompt when the input is invalid
+    public static int readChoice(Scanner scanner, int min, int max) {
+        while (true) {
+            System.out.print("Choose an option: ");
+            String input = scanner.nextLine().trim();
+
+            try {
+                int choice = Integer.parseInt(input);
+
+                if (choice >= min && choice <= max) {
+                    return choice;
+                }
+            } catch (NumberFormatException e) {
+                // non-numeric input uses the same retry message
+            }
+
+            System.out.printf("Please enter a number from %d to %d.%n", min, max);
+        }
+    }
+
+}
