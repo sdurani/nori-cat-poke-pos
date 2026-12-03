@@ -50,7 +50,7 @@ public class BowlCustomizer {
                 .map(base -> base.getDisplayName())
                 .toList();
 
-        return bases.get(chooseIndex("Choose a base", labels));
+        return bases.get(UserInterface.chooseIndex(scanner,"Choose a base", labels));
     }
 
     private BowlSize chooseSize() {
@@ -59,7 +59,7 @@ public class BowlCustomizer {
                 .map(size -> size.name())
                 .toList();
 
-        return sizes.get(chooseIndex("Choose a size", labels));
+        return sizes.get(UserInterface.chooseIndex(scanner,"Choose a size", labels));
     }
 
     private Protein chooseProtein() {
@@ -68,7 +68,7 @@ public class BowlCustomizer {
                 .map(protein -> protein.getDisplayName())
                 .toList();
 
-        return proteins.get(chooseIndex("Choose a protein", labels));
+        return proteins.get(UserInterface.chooseIndex(scanner,"Choose a protein", labels));
     }
 
     private Sauce chooseSauce() {
@@ -77,7 +77,7 @@ public class BowlCustomizer {
                 .map(sauce -> sauce.getDisplayName())
                 .toList();
 
-        return sauces.get(chooseIndex("Choose a sauce", labels));
+        return sauces.get(UserInterface.chooseIndex(scanner,"Choose a sauce", labels));
     }
 
     private PreparationType choosePreparation() {
@@ -132,14 +132,6 @@ public class BowlCustomizer {
                 extras.add(selected);
             }
         }
-    }
-
-    // the printed labels and their original options share the same list order
-    private int chooseIndex(String title, List<String> labels) {
-        System.out.println("\n" + title);
-        UserInterface.printOptions(labels);
-
-        return UserInterface.readChoice(scanner, 1, labels.size()) - 1;
     }
 
     private boolean askYesNo(String question) {

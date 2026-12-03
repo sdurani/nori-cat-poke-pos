@@ -33,4 +33,11 @@ public class UserInterface {
         }
     }
 
+    // convert a validated menu number to its list index
+    public static int chooseIndex(Scanner scanner, String title, List<String> labels) {
+        System.out.println("\n" + title);
+        printOptions(labels);
+        return readChoice(scanner, 1, labels.size()) - 1;
+    }
+
 }
