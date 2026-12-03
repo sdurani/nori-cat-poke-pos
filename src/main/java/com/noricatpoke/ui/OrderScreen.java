@@ -13,6 +13,7 @@ public class OrderScreen implements Screen {
     private final OrderManager orderManager;
     private final BowlScreen bowlScreen;
     private final DrinkScreen drinkScreen;
+    private final SideScreen sideScreen;
 
     // constructor
     public OrderScreen(Scanner scanner, OrderManager orderManager) {
@@ -20,6 +21,7 @@ public class OrderScreen implements Screen {
         this.orderManager = orderManager;
         this.bowlScreen = new BowlScreen(scanner, orderManager);
         this.drinkScreen = new DrinkScreen(scanner, orderManager);
+        this.sideScreen = new SideScreen(scanner, orderManager);
     }
 
     @Override
@@ -38,7 +40,8 @@ public class OrderScreen implements Screen {
                 // each choice opens its own screen
                 case "1" -> bowlScreen.displayScreen();
                 case "2" -> drinkScreen.displayScreen();
-                case "3", "4" ->
+                case "3" -> sideScreen.displayScreen();
+                case "4" ->
                         System.out.println("Test screen");
                 default -> System.out.println("Please enter a number from 0 to 4.");
             }
