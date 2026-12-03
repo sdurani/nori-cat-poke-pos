@@ -14,7 +14,9 @@ public enum Topping {
     JALAPENO("jalapeño", false),
     FRIED_ONION("fried onion", false),
     FRIED_GARLIC("fried garlic", false),
-    FURIKAKE("furikake", false);
+    FURIKAKE("furikake", false),
+    PICKLED_GINGER("pickled ginger", false),
+    LIME_WEDGE("lime wedge", false);
 
     // fields
     private final String displayName;

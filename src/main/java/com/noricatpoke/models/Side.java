@@ -4,6 +4,7 @@ import com.noricatpoke.enumerations.SideType;
 
 public class Side implements MenuItem {
 
+    // fields
     // every side shares the same fixed price
     private static final double PRICE = 1.50;
     private final SideType type;
