@@ -17,15 +17,18 @@ public class PokeBowl implements MenuItem{
     private final Protein protein;
     private final boolean hasExtraProtein;
     private final Sauce sauce;
+    private final PreparationType preparationType;
 
 
     // constructor
-    public PokeBowl(BowlSize size, BowlBase base, Protein protein, boolean hasExtraProtein, Sauce sauce) {
+    public PokeBowl(BowlSize size, BowlBase base, Protein protein,
+                    boolean hasExtraProtein, Sauce sauce, PreparationType preparationType) {
         this.size = size;
         this.base = base;
         this.protein = protein;
         this.hasExtraProtein = hasExtraProtein;
         this.sauce = sauce;
+        this.preparationType = preparationType;
     }
 
     // addTopping method: don't allow duplicates, extra portions handled elsewhere for higher price
@@ -64,7 +67,8 @@ public class PokeBowl implements MenuItem{
     @Override
     public String getDescription() {
 
-        String description = size + " Poke Bowl with " + base.getDisplayName() + " and " + protein.getDisplayName();
+        String description = size + " " + preparationType.getDisplayName()
+                + " with " + base.getDisplayName() + " and " + protein.getDisplayName();
 
         if (hasExtraProtein) {
             description += " (extra " + protein.getDisplayName() + ")";
