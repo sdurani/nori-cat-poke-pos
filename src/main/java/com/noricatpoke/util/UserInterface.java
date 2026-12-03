@@ -1,5 +1,7 @@
 package com.noricatpoke.util;
 
+import com.noricatpoke.models.MenuItem;
+
 import java.util.List;
 import java.util.Scanner;
 
@@ -38,6 +40,13 @@ public class UserInterface {
         System.out.println("\n" + title);
         printOptions(labels);
         return readChoice(scanner, 1, labels.size()) - 1;
+    }
+
+    // print items in the order they were added, with the newest item last
+    public static void printOrderItems(List<MenuItem> items) {
+        for (MenuItem item : items) {
+            System.out.printf("%s | $%.2f%n", item.getDescription(), item.getPrice());
+        }
     }
 
 }
