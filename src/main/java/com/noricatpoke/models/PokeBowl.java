@@ -10,15 +10,9 @@ import java.util.List;
 
 public class PokeBowl implements MenuItem{
 
-    // each bowl starts with an empty list of toppings
+    // each bowl starts with an empty list of toppings and extra portions of toppings
     private final List<Topping> toppings = new ArrayList<>();
-
-    // addTopping method: don't allow duplicates, extra portions handled elsewhere for higher price
-    public void addTopping(Topping topping) {
-        if (!toppings.contains(topping)) {
-            toppings.add(topping);
-        }
-    }
+    private final List<Topping> extraToppings = new ArrayList<>();
 
     // fields
     private final BowlSize size;
@@ -35,6 +29,20 @@ public class PokeBowl implements MenuItem{
         this.hasExtraProtein = hasExtraProtein;
     }
 
+    // addTopping method: don't allow duplicates, extra portions handled elsewhere for higher price
+    public void addTopping(Topping topping) {
+        if (!toppings.contains(topping)) {
+            toppings.add(topping);
+        }
+    }
+
+    // addExtraTopping method: check that one portion is in the bowl then allow the extra portion
+    public void addExtraTopping(Topping topping) {
+        if (toppings.contains(topping) && !extraToppings.contains(topping)) {
+            extraToppings.add(topping);
+        }
+    }
+
     // implement overridden getPrice method from MenuItem interface
     // --> to get the base price of that specific bowl size
     @Override
@@ -46,12 +54,10 @@ public class PokeBowl implements MenuItem{
             price += size.getExtraProteinPrice();
         }
 
-        // find premium toppings and include the respective price(s)
-        for (Topping topping : toppings) {
-            if (topping.isPremium()) {
-                price += size.getPremiumToppingPrice();
-            }
-        }
+        // the first portion and extra portions of a premium topping are priced at different rates
+        // use helper method to get the amount of premium toppings
+        price += countPremiumToppings(toppings) * size.getPremiumToppingPrice();
+        price += countPremiumToppings(extraToppings) * size.getExtraPremiumToppingPrice();
 
         return price;
     }
@@ -69,6 +75,17 @@ public class PokeBowl implements MenuItem{
             description += ", " + topping.getDisplayName();
         }
 
+        for (Topping topping : extraToppings) {
+            description += ", extra " + topping.getDisplayName();
+        }
+
         return description;
+    }
+
+    // helper method: counts premium toppings in either the first-portion list or the extra-portion list
+    private long countPremiumToppings(List<Topping> portions) {
+        return portions.stream()
+                .filter(topping -> topping.isPremium())
+                .count();
     }
 }
