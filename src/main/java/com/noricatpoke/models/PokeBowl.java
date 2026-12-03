@@ -1,9 +1,6 @@
 package com.noricatpoke.models;
 
-import com.noricatpoke.enumerations.BowlBase;
-import com.noricatpoke.enumerations.BowlSize;
-import com.noricatpoke.enumerations.Protein;
-import com.noricatpoke.enumerations.Topping;
+import com.noricatpoke.enumerations.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,14 +16,16 @@ public class PokeBowl implements MenuItem{
     private final BowlBase base;
     private final Protein protein;
     private final boolean hasExtraProtein;
+    private final Sauce sauce;
 
 
     // constructor
-    public PokeBowl(BowlSize size, BowlBase base, Protein protein, boolean hasExtraProtein) {
+    public PokeBowl(BowlSize size, BowlBase base, Protein protein, boolean hasExtraProtein, Sauce sauce) {
         this.size = size;
         this.base = base;
         this.protein = protein;
         this.hasExtraProtein = hasExtraProtein;
+        this.sauce = sauce;
     }
 
     // addTopping method: don't allow duplicates, extra portions handled elsewhere for higher price
@@ -79,7 +78,7 @@ public class PokeBowl implements MenuItem{
             description += ", extra " + topping.getDisplayName();
         }
 
-        return description;
+        return description + " | Sauce: " + sauce.getDisplayName();
     }
 
     // helper method: counts premium toppings in either the first-portion list or the extra-portion list
