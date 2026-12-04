@@ -1,6 +1,8 @@
 package com.noricatpoke.ui;
 
 import com.noricatpoke.controllers.OrderManager;
+import com.noricatpoke.util.ConsoleTheme;
+import com.noricatpoke.util.UserInterface;
 
 import java.util.Scanner;
 
@@ -29,15 +31,15 @@ public class HomeScreen implements Screen {
             } else if (choice.equals("0")) {
                 return;
             } else {
-                System.out.println("Please enter 1 or 0.");
+                ConsoleTheme.printError("Please enter 1 or 0.");
             }
         }
     }
 
     private void printMenu() {
-        System.out.println("\nWelcome to Nori Cat Poké!");
-        System.out.println("1) New Order");
-        System.out.println("0) Exit");
-        System.out.print("Choose an option: ");
+        ConsoleTheme.printWelcome();
+        System.out.println("  1) New Order");
+        System.out.println("\n  0) Exit");
+        UserInterface.printChoicePrompt();
     }
 }

@@ -4,6 +4,7 @@ import com.noricatpoke.controllers.OrderManager;
 import com.noricatpoke.enumerations.DrinkFlavor;
 import com.noricatpoke.enumerations.DrinkSize;
 import com.noricatpoke.models.Drink;
+import com.noricatpoke.util.ConsoleTheme;
 import com.noricatpoke.util.UserInterface;
 
 import java.util.List;
@@ -22,18 +23,23 @@ public class DrinkScreen implements Screen {
 
     @Override
     public void displayScreen() {
+
+        ConsoleTheme.printHeader("Drinks");
+
         DrinkSize size = chooseSize();
         DrinkFlavor flavor = chooseFlavor();
 
         // add the drink after both choices are complete
         orderManager.getCurrentOrder().addItem(new Drink(size, flavor));
-        System.out.println("\nDrink added to your order.");
+        ConsoleTheme.printSuccess("Drink added to your order.");
     }
 
     private DrinkSize chooseSize() {
         List<DrinkSize> sizes = List.of(DrinkSize.values());
         List<String> labels = sizes.stream()
-                .map(size -> String.format("%s | $%.2f", size.name(), size.getPrice()))
+                .map(size -> String.format("%-8s  $%5.2f",
+                        size.getDisplayNameAbbreviation(),
+                        size.getPrice()))
                 .toList();
 
         return sizes.get(UserInterface.chooseIndex(scanner, "Choose a drink size", labels));
@@ -47,5 +53,4 @@ public class DrinkScreen implements Screen {
 
         return flavors.get(UserInterface.chooseIndex(scanner, "Choose a drink flavor", labels));
     }
-
 }

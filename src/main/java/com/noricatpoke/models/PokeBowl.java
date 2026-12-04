@@ -16,7 +16,7 @@ public class PokeBowl implements MenuItem{
     private final BowlBase base;
     private final Protein protein;
     private final boolean hasExtraProtein;
-    private final Sauce sauce;
+    private Sauce sauce;
     private final PreparationType preparationType;
 
 
@@ -29,6 +29,15 @@ public class PokeBowl implements MenuItem{
         this.hasExtraProtein = hasExtraProtein;
         this.sauce = sauce;
         this.preparationType = preparationType;
+    }
+
+    // allows the customer change the sauce on their selected bowl
+    public void setSauce(Sauce sauce) {
+        this.sauce = sauce;
+    }
+
+    public BowlSize getSize() {
+        return size;
     }
 
     // addTopping method: don't allow duplicates, extra portions handled elsewhere for higher price
@@ -77,23 +86,50 @@ public class PokeBowl implements MenuItem{
 
     @Override
     public String getDescription() {
+        StringBuilder details = new StringBuilder();
 
-        String description = size + " " + preparationType.getDisplayName()
-                + " with " + base.getDisplayName() + " and " + protein.getDisplayName();
+        details.append(size.getDisplayNameAbbreviation()).append(" ")
+                .append(preparationType.getDisplayName()).append('\n');
 
+        appendDetail(details, "Base", base.getDisplayName());
+
+        String proteinLabel = protein.getDisplayName();
         if (hasExtraProtein) {
-            description += " (extra " + protein.getDisplayName() + ")";
+            proteinLabel += " (extra portion)";
         }
 
+        appendDetail(details, "Protein", proteinLabel);
+        appendDetail(details, "Toppings", describePortions(false));
+        appendDetail(details, "Included sides", describePortions(true));
+        appendDetail(details, "Sauce", sauce.getDisplayName());
+
+        return details.toString().stripTrailing();
+    }
+
+    // separate toppings and included sides in the preview, checkout, and receipt
+    private String describePortions(boolean includedSides) {
+        List<String> names = new ArrayList<>();
+
         for (Topping topping : toppings) {
-            description += ", " + topping.getDisplayName();
+            if (topping.isIncludedSide() == includedSides) {
+                names.add(topping.getDisplayName());
+            }
         }
 
         for (Topping topping : extraToppings) {
-            description += ", extra " + topping.getDisplayName();
+            if (topping.isIncludedSide() == includedSides) {
+                names.add("extra " + topping.getDisplayName());
+            }
         }
 
-        return description + " | Sauce: " + sauce.getDisplayName();
+        return String.join("\n" + " ".repeat(16), names);
+    }
+
+    private void appendDetail(StringBuilder details, String label, String value) {
+        if (value.isEmpty()) {
+            value = "None";
+        }
+        details.append(String.format("%-16s%s%n", label + ":", value));
     }
 
     // helper method: counts premium toppings in either the first-portion list or the extra-portion list

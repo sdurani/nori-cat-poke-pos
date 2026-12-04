@@ -3,6 +3,8 @@ package com.noricatpoke.ui;
 import com.noricatpoke.controllers.OrderManager;
 import com.noricatpoke.models.MenuItem;
 import com.noricatpoke.models.Order;
+import com.noricatpoke.util.ConsoleTheme;
+import com.noricatpoke.util.OrderFormatter;
 import com.noricatpoke.util.UserInterface;
 
 import java.util.List;
@@ -36,9 +38,11 @@ public class OrderScreen implements Screen {
 
             switch (choice) {
                 case "0" -> {
-                    orderManager.cancelOrder();
-                    // return to the home menu loop that opened this screen
-                    return;
+                    if (UserInterface.confirmCancellation(scanner, orderManager.getCurrentOrder())) {
+                        orderManager.cancelOrder();
+                        System.out.println("\n↩\uFE0F Order canceled. See you at the counter!");
+                        return;
+                    }
                 }
                 // each choice opens its own screen
                 case "1" -> bowlScreen.displayScreen();
@@ -52,23 +56,15 @@ public class OrderScreen implements Screen {
                         return;
                     }
                 }
-                default -> System.out.println("Please enter a number from 0 to 4.");
+                default -> ConsoleTheme.printError("Please enter a number from 0 to 4.");
             }
         }
     }
 
     // order keeps items in insertion order, newest item appears last
     private void displayOrder() {
-        Order order = orderManager.getCurrentOrder();
-        List<MenuItem> items = order.getItems();
-
-        System.out.println("\nYour Order");
-
-        if (items.isEmpty()) {
-            System.out.println("Your order is empty.");
-        }
-
-        UserInterface.printOrderItems(items);
+        ConsoleTheme.printHeader("Your Order");
+        System.out.print(OrderFormatter.format(orderManager.getCurrentOrder()));
     }
 
     private void printMenu() {
@@ -76,7 +72,7 @@ public class OrderScreen implements Screen {
         System.out.println("2) Add Drink");
         System.out.println("3) Add Side");
         System.out.println("4) Checkout");
-        System.out.println("0) Cancel Order");
-        System.out.print("Choose an option: ");
+        System.out.println("\n0) Cancel Order");
+        UserInterface.printChoicePrompt();
     }
 }

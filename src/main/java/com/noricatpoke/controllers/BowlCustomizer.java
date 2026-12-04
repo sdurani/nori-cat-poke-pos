@@ -21,12 +21,12 @@ public class BowlCustomizer {
     public PokeBowl buildCustomBowl() {
         BowlBase base = chooseBase();
         BowlSize size = chooseSize();
-        Protein protein = chooseProtein();
-        boolean hasExtraProtein = askYesNo("Add an extra portion of " + protein.getDisplayName() + "?");
+        Protein protein = chooseProtein(size);
+        boolean hasExtraProtein = chooseExtraProtein(protein, size);
 
         List<Topping> toppings = new ArrayList<>();
         List<Topping> extras = new ArrayList<>();
-        chooseToppings(toppings, extras);
+        chooseToppings(size, toppings, extras);
 
         Sauce sauce = chooseSauce();
         PreparationType preparation = choosePreparation();
@@ -47,7 +47,7 @@ public class BowlCustomizer {
     private BowlBase chooseBase() {
         List<BowlBase> bases = List.of(BowlBase.values());
         List<String> labels = bases.stream()
-                .map(base -> base.getDisplayName())
+                .map(base -> UserInterface.pricedOption(base.getDisplayName(), "Included"))
                 .toList();
 
         return bases.get(UserInterface.chooseIndex(scanner,"Choose a base", labels));
@@ -56,39 +56,47 @@ public class BowlCustomizer {
     private BowlSize chooseSize() {
         List<BowlSize> sizes = List.of(BowlSize.values());
         List<String> labels = sizes.stream()
-                .map(size -> size.name())
+                .map(size -> UserInterface.pricedOption(size.getDisplayNameAbbreviation(),
+                        String.format("$%.2f base", size.getBasePrice())))
                 .toList();
 
         return sizes.get(UserInterface.chooseIndex(scanner,"Choose a size", labels));
     }
 
-    private Protein chooseProtein() {
+    public Protein chooseProtein(BowlSize size) {
         List<Protein> proteins = List.of(Protein.values());
         List<String> labels = proteins.stream()
-                .map(protein -> protein.getDisplayName())
+                .map(protein -> UserInterface.pricedOption(protein.getDisplayName(),
+                        String.format("+$%.2f", size.getProteinPrice())))
                 .toList();
 
         return proteins.get(UserInterface.chooseIndex(scanner,"Choose a protein", labels));
     }
 
-    private Sauce chooseSauce() {
+    public boolean chooseExtraProtein(Protein protein, BowlSize size) {
+        return askYesNo(String.format("Extra %s? (+$%.2f)",
+                protein.getDisplayName(),
+                size.getExtraProteinPrice()));
+    }
+
+    public Sauce chooseSauce() {
         List<Sauce> sauces = List.of(Sauce.values());
         List<String> labels = sauces.stream()
-                .map(sauce -> sauce.getDisplayName())
+                .map(sauce -> UserInterface.pricedOption(sauce.getDisplayName(), "Included"))
                 .toList();
 
         return sauces.get(UserInterface.chooseIndex(scanner,"Choose a sauce", labels));
     }
 
     private PreparationType choosePreparation() {
-        if (askYesNo("Would you like to make it a sushi burrito?")) {
+        if (askYesNo("Make it a sushi burrito? (included)")) {
             return PreparationType.SUSHI_BURRITO;
         }
 
         return PreparationType.BOWL;
     }
 
-    private void chooseToppings(List<Topping> toppings, List<Topping> extras) {
+    private void chooseToppings(BowlSize size, List<Topping> toppings, List<Topping> extras) {
         List<Topping> allToppings = List.of(Topping.values());
         List<Topping> includedSides = List.of(Topping.PICKLED_GINGER, Topping.LIME_WEDGE);
 
@@ -101,25 +109,21 @@ public class BowlCustomizer {
                 .filter(topping -> !topping.isPremium() && !includedSides.contains(topping))
                 .toList();
 
-        choosePortions("Premium toppings", premium, toppings, extras);
-        choosePortions("Regular toppings", regular, toppings, extras);
-        choosePortions("Included sides", includedSides, toppings, extras);
+        choosePortions("Premium toppings", premium, toppings, extras, size);
+        choosePortions("Regular toppings", regular, toppings, extras, size);
+        choosePortions("Included sides", includedSides, toppings, extras, size);
     }
 
-    private void choosePortions(String title, List<Topping> options, List<Topping> toppings, List<Topping> extras) {
-
-        // removes each selected option from this bowl's menu to prevent duplicates
+    private void choosePortions(String title, List<Topping> options,
+                                List<Topping> toppings, List<Topping> extras, BowlSize size) {
         List<Topping> available = new ArrayList<>(options);
 
         while (!available.isEmpty()) {
             List<String> labels = available.stream()
-                    .map(topping -> topping.getDisplayName())
+                    .map(topping -> toppingPriceLabel(topping, size))
                     .toList();
 
-            System.out.println("\n" + title);
-            UserInterface.printOptions(labels);
-            System.out.println("0) Done");
-
+            UserInterface.printChoicePanel(title, labels, "Done");
             int choice = UserInterface.readChoice(scanner, 0, available.size());
             if (choice == 0) {
                 return;
@@ -128,17 +132,30 @@ public class BowlCustomizer {
             Topping selected = available.remove(choice - 1);
             toppings.add(selected);
 
-            if (askYesNo("Add an extra portion of " + selected.getDisplayName() + "?")) {
+            if (chooseExtraTopping(selected, size)) {
                 extras.add(selected);
             }
         }
     }
 
-    private boolean askYesNo(String question) {
-        System.out.println("\n" + question);
-        System.out.println("1) Yes");
-        System.out.println("0) No");
+    public String toppingPriceLabel(Topping topping, BowlSize size) {
+        String price = "Included";
+        if (topping.isPremium()) {
+            price = String.format("+$%.2f", size.getPremiumToppingPrice());
+        }
+        return UserInterface.pricedOption(topping.getDisplayName(), price);
+    }
 
+    public boolean chooseExtraTopping(Topping topping, BowlSize size) {
+        String price = "included";
+        if (topping.isPremium()) {
+            price = String.format("+$%.2f", size.getExtraPremiumToppingPrice());
+        }
+        return askYesNo("Extra " + topping.getDisplayName() + "? (" + price + ")");
+    }
+
+    private boolean askYesNo(String question) {
+        UserInterface.printChoicePanel(question, List.of("Yes"), "No");
         return UserInterface.readChoice(scanner, 0, 1) == 1;
     }
 }
