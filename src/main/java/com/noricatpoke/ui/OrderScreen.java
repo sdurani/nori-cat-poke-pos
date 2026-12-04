@@ -3,6 +3,7 @@ package com.noricatpoke.ui;
 import com.noricatpoke.controllers.OrderManager;
 import com.noricatpoke.models.MenuItem;
 import com.noricatpoke.models.Order;
+import com.noricatpoke.util.UserInterface;
 
 import java.util.List;
 import java.util.Scanner;
@@ -14,6 +15,7 @@ public class OrderScreen implements Screen {
     private final BowlScreen bowlScreen;
     private final DrinkScreen drinkScreen;
     private final SideScreen sideScreen;
+    private final CheckoutScreen checkoutScreen;
 
     // constructor
     public OrderScreen(Scanner scanner, OrderManager orderManager) {
@@ -22,6 +24,7 @@ public class OrderScreen implements Screen {
         this.bowlScreen = new BowlScreen(scanner, orderManager);
         this.drinkScreen = new DrinkScreen(scanner, orderManager);
         this.sideScreen = new SideScreen(scanner, orderManager);
+        this.checkoutScreen = new CheckoutScreen(scanner, orderManager);
     }
 
     @Override
@@ -41,8 +44,14 @@ public class OrderScreen implements Screen {
                 case "1" -> bowlScreen.displayScreen();
                 case "2" -> drinkScreen.displayScreen();
                 case "3" -> sideScreen.displayScreen();
-                case "4" ->
-                        System.out.println("Test screen");
+                case "4" -> {
+                    checkoutScreen.displayScreen();
+
+                    // if checkout cleared the order, return to the home screen
+                    if (orderManager.getCurrentOrder() == null) {
+                        return;
+                    }
+                }
                 default -> System.out.println("Please enter a number from 0 to 4.");
             }
         }
@@ -59,9 +68,7 @@ public class OrderScreen implements Screen {
             System.out.println("Your order is empty.");
         }
 
-        for (MenuItem item : items) {
-            System.out.printf("%s | $%.2f%n", item.getDescription(), item.getPrice());
-        }
+        UserInterface.printOrderItems(items);
     }
 
     private void printMenu() {
