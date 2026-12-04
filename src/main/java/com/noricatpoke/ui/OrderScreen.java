@@ -44,7 +44,14 @@ public class OrderScreen implements Screen {
                 case "1" -> bowlScreen.displayScreen();
                 case "2" -> drinkScreen.displayScreen();
                 case "3" -> sideScreen.displayScreen();
-                case "4" -> checkoutScreen.displayScreen();
+                case "4" -> {
+                    checkoutScreen.displayScreen();
+
+                    // if checkout cleared the order, return to the home screen
+                    if (orderManager.getCurrentOrder() == null) {
+                        return;
+                    }
+                }
                 default -> System.out.println("Please enter a number from 0 to 4.");
             }
         }

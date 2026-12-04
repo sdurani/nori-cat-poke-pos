@@ -22,4 +22,9 @@ public class OrderManager {
     public Order getCurrentOrder() {
         return currentOrder;
     }
+
+    // clears the active order once its receipt has been saved
+    public void completeOrder() {
+        currentOrder = null;
+    }
 }
