@@ -1,19 +1,24 @@
 package com.noricatpoke.enumerations;
 
 public enum DrinkSize {
-    SMALL(2.00),
-    MEDIUM(2.50),
-    LARGE(3.00);
+    SMALL("[S]", 2.00),
+    MEDIUM("[M]", 2.50),
+    LARGE("[L]", 3.00);
 
-    // field
+    // fields
+    private final String displayNameAbbreviation;
     private final double price;
 
     // constructor
-    DrinkSize(double price) {
+    DrinkSize(String displayNameAbbreviation, double price) {
+        this.displayNameAbbreviation = displayNameAbbreviation;
         this.price = price;
     }
 
     // getter
+    public String getDisplayNameAbbreviation() {
+        return displayNameAbbreviation;
+    }
     public double getPrice() {
         return price;
     }

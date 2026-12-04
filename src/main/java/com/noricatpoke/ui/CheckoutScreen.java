@@ -3,6 +3,8 @@ package com.noricatpoke.ui;
 import com.noricatpoke.controllers.OrderManager;
 import com.noricatpoke.models.MenuItem;
 import com.noricatpoke.models.Order;
+import com.noricatpoke.util.ConsoleTheme;
+import com.noricatpoke.util.OrderFormatter;
 import com.noricatpoke.util.ReceiptWriter;
 import com.noricatpoke.util.UserInterface;
 
@@ -29,24 +31,23 @@ public class CheckoutScreen implements Screen {
 
         // an empty order returns immediately to the menu that opened checkout
         if (items.isEmpty()) {
-            System.out.println("\nYour order is empty. Please add an item before checking out.");
+            ConsoleTheme.printError("Your order is empty. Add something before checking out.");
             return;
         }
 
-        System.out.println("\nCheckout");
-        UserInterface.printOrderItems(items);
-        System.out.printf("Total: $%.2f%n", order.getTotal());
+        ConsoleTheme.printHeader("Checkout");
+        System.out.print(OrderFormatter.format(order));
 
         // keep the active order when returning from the preview
-        System.out.println("\n1) Confirm Order");
-        System.out.println("0) Cancel Order");
+        System.out.println("\n  1) Confirm Order");
+        System.out.println("\n  0) Cancel Order");
         int choice = UserInterface.readChoice(scanner, 0, 1);
 
         if (choice == 1) {
             confirmOrder(order);
-        } else {
+        } else if (UserInterface.confirmCancellation(scanner, order)) {
             orderManager.cancelOrder();
-            System.out.println("\nOrder canceled.");
+            System.out.println("\n↩\uFE0F Order canceled. See you at the counter!");
         }
     }
 
@@ -57,13 +58,12 @@ public class CheckoutScreen implements Screen {
             receiptLocation = receiptWriter.saveReceipt(order);
         } catch (IOException e) {
             // keep the active order so the customer can retry checkout
-            System.out.println("\nCould not save the receipt: " + e.getMessage());
+            ConsoleTheme.printError("Could not save the receipt: " + e.getMessage());
             return;
         }
 
         orderManager.completeOrder();
-        System.out.println("\nOrder placed successfully! Receipt saved to " + receiptLocation);
+        ConsoleTheme.printSuccess("Order confirmed. Nori says thanks!");
+        System.out.println("Receipt saved to " + receiptLocation);
     }
-
-
 }

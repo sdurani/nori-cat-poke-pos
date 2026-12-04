@@ -35,4 +35,7 @@ public enum Topping {
     public boolean isPremium() {
         return isPremium;
     }
+    public boolean isIncludedSide() {
+        return this == PICKLED_GINGER || this == LIME_WEDGE;
+    }
 }

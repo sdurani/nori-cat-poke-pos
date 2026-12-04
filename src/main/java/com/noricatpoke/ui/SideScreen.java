@@ -3,6 +3,7 @@ package com.noricatpoke.ui;
 import com.noricatpoke.controllers.OrderManager;
 import com.noricatpoke.enumerations.SideType;
 import com.noricatpoke.models.Side;
+import com.noricatpoke.util.ConsoleTheme;
 import com.noricatpoke.util.UserInterface;
 
 import java.util.List;
@@ -22,6 +23,9 @@ public class SideScreen implements Screen {
     // override method from Screen interface
     @Override
     public void displayScreen() {
+
+        ConsoleTheme.printHeader("Sides");
+
         List<SideType> sideTypes = List.of(SideType.values());
         List<String> labels = sideTypes.stream()
                 .map(type -> type.getDisplayName())
@@ -32,6 +36,6 @@ public class SideScreen implements Screen {
         Side side = new Side(sideTypes.get(index));
 
         orderManager.getCurrentOrder().addItem(side);
-        System.out.println("\nSide added to your order.");
+        ConsoleTheme.printSuccess("Side added to your order.");
     }
 }

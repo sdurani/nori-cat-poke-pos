@@ -60,6 +60,6 @@ public class SignatureBowl extends PokeBowl {
     // add the recipe name to the bowl details shown at checkout and on the receipt
     @Override
     public String getDescription() {
-        return name + " | " + super.getDescription();
+        return name + "\n" + super.getDescription();
     }
 }
