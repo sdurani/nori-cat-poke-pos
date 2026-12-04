@@ -38,6 +38,17 @@ public class PokeBowl implements MenuItem{
         }
     }
 
+    // give the customization screen a copy of the selected toppings
+    public List<Topping> getToppings() {
+        return List.copyOf(toppings);
+    }
+
+    // remove the extra portion too if the customer removes the topping
+    public void removeTopping(Topping topping) {
+        toppings.remove(topping);
+        extraToppings.remove(topping);
+    }
+
     // addExtraTopping method: check that one portion is in the bowl then allow the extra portion
     public void addExtraTopping(Topping topping) {
         if (toppings.contains(topping) && !extraToppings.contains(topping)) {
